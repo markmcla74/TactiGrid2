@@ -29,9 +29,9 @@ const players = {
 function createTile(overrides = {}) {
   return {
     color: "#ffffff",
-    p1Symbol: `<span class="token token-p1"></span>`,
-    p2Symbol: `<span class="token token-p2"></span>`,
-    bothPlayersSymbol: `<span class="token token-both-split"></span>`,
+    p1Symbol: `<span class="player-emoji player-emoji--p1" aria-label="P1">⚫</span>`,
+    p2Symbol: `<span class="player-emoji player-emoji--p2" aria-label="P2">🔵</span>`,
+    bothPlayersSymbol: `<span class="player-emoji-pair" aria-label="P1 and P2"><span>⚫</span><span>🔵</span></span>`,
 
     leftBorderWeight: 1,
     topBorderWeight: 1,
@@ -149,7 +149,6 @@ function setBorderAll(tile, weight, color) {
 function tile(i, j) {
   const t = tiles[i][j];
 
-  // Determine which symbol to display based on player positions
   const hasP1 = players.P1.row === i && players.P1.col === j;
   const hasP2 = players.P2.row === i && players.P2.col === j;
 
@@ -166,6 +165,10 @@ function tile(i, j) {
     textColor = "blue";
   }
 
+  const content = displaySymbol
+  ? `<span class="cell-glyph">${displaySymbol}</span>`
+  : "";
+
   const style = [
     `background-color: ${t.color}`,
     `color: ${textColor}`,
@@ -175,8 +178,9 @@ function tile(i, j) {
     `border-bottom: ${t.bottomBorderWeight}px solid ${t.bottomBorderColor}`
   ].join("; ");
 
-  return `<div id="tile-${i}-${j}" class="cell" style="${style}" data-row="${i}" data-col="${j}" data-mud="${t.mudProbability}">${displaySymbol}</div>`;
+  return `<div id="tile-${i}-${j}" class="cell" style="${style}" data-row="${i}" data-col="${j}" data-mud="${t.mudProbability}">${content}</div>`;
 }
+
 
 // 3. Assemble the grid HTML using the nested loop
 function renderGrid() {
