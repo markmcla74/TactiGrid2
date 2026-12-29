@@ -1,0 +1,248 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: sans-serif;
+  background: #e6e6e6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Slightly tighter gap so both control areas + grid fit comfortably on mobile */
+.game-root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+}
+
+/* 6x6 Game Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  width: 420px;
+  height: 420px;
+  border: 2px solid #444;
+  background: #fff;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  font-size: 32px;
+  line-height: 1;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Shared circular token */
+.token {
+  width: 65%;
+  height: 65%;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.token-p1 {
+  background-color: black;
+}
+
+.token-p2 {
+  background-color: blue;
+}
+
+/* Half black, half blue solid circle when both players share a tile */
+.token-both-split {
+  background: linear-gradient(90deg, black 50%, blue 50%);
+}
+
+.jewel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  width: 420px;
+  padding: 6px 10px;
+  border-radius: 999px;
+}
+
+/* Player 2 (top): slightly deeper blue so teal pops */
+.jewel-bar--p2 {
+  background: #1e40af;
+  border: 2px solid #172554;
+}
+
+/* Player 1 (bottom): near-black with subtle rim */
+.jewel-bar--p1 {
+  background: #0b0d12;
+  border: 2px solid #000000;
+}
+
+.jewel {
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  flex: 0 0 auto;
+}
+
+/* High-brightness teal/aqua lit jewel */
+.jewel.filled {
+  background:
+  radial-gradient(circle at 28% 25%, #ffffff 0%, #99f6e4 28%, #2dd4bf 62%, #0d9488 100%);
+  box-shadow:
+  0 0 4px #5eead4,
+  0 0 9px rgba(45, 212, 191, 0.95),
+  inset 0 0 2px rgba(255, 255, 255, 0.9);
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 420px;
+}
+
+.control-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.action-btn {
+  width: 58px;
+  height: 58px;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  font-size: 1.9rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background-color: #9ca3af;
+  color: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  transition: transform 0.1s ease, opacity 0.15s ease, filter 0.15s ease;
+}
+
+.action-btn:disabled {
+  background-color: #d1d5db; /* Faded light gray when disabled */
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(100%);
+  box-shadow: none;
+}
+
+.action-btn:active {
+  transform: scale(0.93);
+}
+
+
+
+/* Keep player border accents & P2's 180° flip while using the shared gray fill */
+.btn-p2 {
+  border-color: #172554;
+  transform: rotate(180deg);
+}
+
+.btn-p2:active {
+  transform: rotate(180deg) scale(0.93);
+}
+
+.btn-p1 {
+  border-color: #000000;
+}
+
+/* Enlarge the broom ~30% and nudge it so the sweeping end is more prominent */
+.btn-clean .broom-icon {
+  display: inline-block;
+  font-size: 1.3em;
+  line-height: 1;
+  transform: translate(2px, 3px);
+}
+
+/* Keep P2's 180° orientation intact on the button itself */
+.btn-p2.btn-clean .broom-icon {
+  transform: translate(2px, 3px);
+}
+
+
+.btn-combo {
+  font-size: clamp(0.85rem, 2.2vw, 1.2rem);
+  white-space: nowrap;
+  letter-spacing: -0.15em;
+  padding: 0 2px;
+}
+
+@media (max-width: 600px) {
+  .btn-combo {
+    font-size: 1.1rem;
+  }
+}
+
+/* Slightly smaller, crisp directional arrows */
+.dir-btn {
+  width: 52px;
+  height: 52px;
+  font-size: 1.4rem;
+  color: #111827; /* Dark arrow color for strong contrast on #9ca3af gray */
+}
+
+@media (max-width: 600px) {
+  .dir-btn {
+    width: 46px;
+    height: 46px;
+    font-size: 1.2rem;
+  }
+}
+
+
+@media (max-width: 600px) {
+  .controls {
+    width: clamp(240px, 85vmin, 340px);
+  }
+
+  .action-btn {
+    width: 52px;
+    height: 52px;
+    font-size: 1.65rem;
+  }
+  .btn-combo {
+    font-size: 0.9rem;
+    letter-spacing: -0.18em;
+  }
+}
+
+@media (max-width: 600px) {
+  .grid {
+    width: clamp(240px, 85vmin, 340px);
+    height: clamp(240px, 85vmin, 340px);
+  }
+  .cell {
+    font-size: clamp(20px, 6vmin, 30px);
+  }
+}

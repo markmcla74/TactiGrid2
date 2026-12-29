@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#000000">
+  <title>TactiGrid 2</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-root">
+    <!-- Player 2 Controls (above energy bar) -->
+    <div class="controls controls--p2">
+      <!-- D-pad row (above action buttons for P2) -->
+      <div class="control-row control-row--dpad">
+        <button id="btn-p2-right" class="action-btn btn-p2 dir-btn" aria-label="Player 2 Right">▶</button>
+        <button id="btn-p2-down" class="action-btn btn-p2 dir-btn" aria-label="Player 2 Down">▼</button>
+        <button id="btn-p2-up" class="action-btn btn-p2 dir-btn" aria-label="Player 2 Up">▲</button>
+        <button id="btn-p2-left" class="action-btn btn-p2 dir-btn" aria-label="Player 2 Left">◀</button>
+      </div>
+      <div class="control-row control-row--actions">
+        <button id="btn-p2-clean" class="action-btn btn-p2 btn-clean" aria-label="Player 2 Clean">
+          <span class="broom-icon">🧹</span>
+        </button>
+        <button id="btn-p2-poop-walk" class="action-btn btn-p2 btn-combo" aria-label="Player 2 Poop and Walk">💩👣</button>
+        <button id="btn-p2-walk" class="action-btn btn-p2" aria-label="Player 2 Walk">👣</button>
+      </div>
+    </div>
+
+    <!-- Player 2 Jewel Energy Display -->
+    <div id="p2-jewels" class="jewel-bar jewel-bar--p2" data-player="P2" aria-label="Player 2 Energy"></div>
+
+    <div class="grid" id="game"></div>
+
+    <!-- Player 1 Jewel Energy Display -->
+    <div id="p1-jewels" class="jewel-bar jewel-bar--p1" data-player="P1" aria-label="Player 1 Energy"></div>
+
+    <!-- Player 1 Controls (below energy bar) -->
+    <div class="controls controls--p1">
+      <div class="control-row control-row--actions">
+        <button id="btn-p1-walk" class="action-btn btn-p1" aria-label="Player 1 Walk">👣</button>
+        <button id="btn-p1-poop-walk" class="action-btn btn-p1 btn-combo" aria-label="Player 1 Poop and Walk">💩👣</button>
+        <button id="btn-p1-clean" class="action-btn btn-p1 btn-clean" aria-label="Player 1 Clean">
+          <span class="broom-icon">🧹</span>
+        </button>
+      </div>
+      <!-- D-pad row (below action buttons for P1) -->
+      <div class="control-row control-row--dpad">
+        <button id="btn-p1-left" class="action-btn btn-p1 dir-btn" aria-label="Player 1 Left">◀</button>
+        <button id="btn-p1-up" class="action-btn btn-p1 dir-btn" aria-label="Player 1 Up">▲</button>
+        <button id="btn-p1-down" class="action-btn btn-p1 dir-btn" aria-label="Player 1 Down">▼</button>
+        <button id="btn-p1-right" class="action-btn btn-p1 dir-btn" aria-label="Player 1 Right">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

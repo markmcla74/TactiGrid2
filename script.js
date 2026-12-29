@@ -1,0 +1,263 @@
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+    .register("./sw.js")
+    .then((reg) => console.log("SW registered:", reg.scope))
+    .catch((err) => console.error("SW registration failed:", err));
+  });
+}
+
+const GRID_SIZE = 6;
+
+const actionButtons = [
+  "btn-p1-walk", "btn-p1-poop-walk", "btn-p1-clean",
+"btn-p2-walk", "btn-p2-poop-walk", "btn-p2-clean"
+];
+
+const directionButtons = [
+  "btn-p1-left", "btn-p1-up", "btn-p1-down", "btn-p1-right",
+"btn-p2-left", "btn-p2-up", "btn-p2-down", "btn-p2-right"
+];
+
+// Players state (for testing symbol rendering)
+const players = {
+  P1: { row: 0, col: 0 },
+  P2: { row: 5, col: 5 }
+};
+
+// Factory function to create a single tile object with all adjustable properties
+function createTile(overrides = {}) {
+  return {
+    color: "#ffffff",
+    p1Symbol: `<span class="token token-p1"></span>`,
+    p2Symbol: `<span class="token token-p2"></span>`,
+    bothPlayersSymbol: `<span class="token token-both-split"></span>`,
+
+    leftBorderWeight: 1,
+    topBorderWeight: 1,
+    rightBorderWeight: 1,
+    bottomBorderWeight: 1,
+
+    leftBorderColor: "#444444",
+    topBorderColor: "#444444",
+    rightBorderColor: "#444444",
+    bottomBorderColor: "#444444",
+
+    mudProbability: 0.0,
+
+    // Apply any custom overrides passed in
+    ...overrides
+  };
+}
+
+// 1. Initialize the 2D array: tiles[row][col]
+// tiles[0][0] = upper left,  tiles[0][5] = upper right
+// tiles[5][0] = lower left,  tiles[5][5] = lower right
+const tiles = [];
+
+function initTiles() {
+  const MUD_COLOR = "rgb(153, 102, 51)";
+  const YELLOW_COLOR = "rgb(255, 255, 153)";
+
+  // 1. Create the empty 6x6 grid of tile objects
+  for (let i = 0; i < GRID_SIZE; i++) {
+    tiles[i] = [];
+    for (let j = 0; j < GRID_SIZE; j++) {
+      tiles[i][j] = createTile();
+    }
+  }
+
+  // 2. Set mudProbability for all 36 tiles (adjust any value freely from 0 to 1)
+  // Row 0
+  tiles[0][0].mudProbability = 0;
+  tiles[0][1].mudProbability = 0.25;
+  tiles[0][2].mudProbability = 0.25;
+  tiles[0][3].mudProbability = 0.25;
+  tiles[0][4].mudProbability = 0.25;
+  tiles[0][5].mudProbability = 0.25;
+
+  // Row 1
+  tiles[1][0].mudProbability = 0.25;
+  tiles[1][1].mudProbability = 0.25;
+  tiles[1][2].mudProbability = 0.25;
+  tiles[1][3].mudProbability = 0.25;
+  tiles[1][4].mudProbability = 0.25;
+  tiles[1][5].mudProbability = 0.25;
+
+  // Row 2
+  tiles[2][0].mudProbability = 0.25;
+  tiles[2][1].mudProbability = 0.25;
+  tiles[2][2].mudProbability = 0.25;
+  tiles[2][3].mudProbability = 0.25;
+  tiles[2][4].mudProbability = 0.25;
+  tiles[2][5].mudProbability = 0.25;
+
+  // Row 3
+  tiles[3][0].mudProbability = 0.25;
+  tiles[3][1].mudProbability = 0.25;
+  tiles[3][2].mudProbability = 0.25;
+  tiles[3][3].mudProbability = 0.25;
+  tiles[3][4].mudProbability = 0.25;
+  tiles[3][5].mudProbability = 0.25;
+
+  // Row 4
+  tiles[4][0].mudProbability = 0.25;
+  tiles[4][1].mudProbability = 0.25;
+  tiles[4][2].mudProbability = 0.25;
+  tiles[4][3].mudProbability = 0.25;
+  tiles[4][4].mudProbability = 0.25;
+  tiles[4][5].mudProbability = 0.25;
+
+  // Row 5
+  tiles[5][0].mudProbability = 0.25;
+  tiles[5][1].mudProbability = 0.25;
+  tiles[5][2].mudProbability = 0.25;
+  tiles[5][3].mudProbability = 0.25;
+  tiles[5][4].mudProbability = 0.25;
+  tiles[5][5].mudProbability = 0;
+
+  // 3. Roll each tile's probability to assign mud or yellow
+  for (let i = 0; i < GRID_SIZE; i++) {
+    for (let j = 0; j < GRID_SIZE; j++) {
+      const isMud = Math.random() < tiles[i][j].mudProbability;
+      tiles[i][j].color = isMud ? MUD_COLOR : YELLOW_COLOR;
+    }
+  }
+
+  // 4. Customize corners
+  setBorderAll(tiles[0][0], 3, "gold");
+  setBorderAll(tiles[5][5], 3, "gold");
+
+
+}
+
+
+// Helper to set all 4 borders of a tile at once
+function setBorderAll(tile, weight, color) {
+  tile.leftBorderWeight = weight;
+  tile.topBorderWeight = weight;
+  tile.rightBorderWeight = weight;
+  tile.bottomBorderWeight = weight;
+
+  tile.leftBorderColor = color;
+  tile.topBorderColor = color;
+  tile.rightBorderColor = color;
+  tile.bottomBorderColor = color;
+}
+
+// 2. Function to convert a single tile(i, j) into its HTML string
+function tile(i, j) {
+  const t = tiles[i][j];
+
+  // Determine which symbol to display based on player positions
+  const hasP1 = players.P1.row === i && players.P1.col === j;
+  const hasP2 = players.P2.row === i && players.P2.col === j;
+
+  let displaySymbol = "";
+  let textColor = "#000000";
+
+  if (hasP1 && hasP2) {
+    displaySymbol = t.bothPlayersSymbol;
+  } else if (hasP1) {
+    displaySymbol = t.p1Symbol;
+    textColor = "black";
+  } else if (hasP2) {
+    displaySymbol = t.p2Symbol;
+    textColor = "blue";
+  }
+
+  const style = [
+    `background-color: ${t.color}`,
+    `color: ${textColor}`,
+    `border-left: ${t.leftBorderWeight}px solid ${t.leftBorderColor}`,
+    `border-top: ${t.topBorderWeight}px solid ${t.topBorderColor}`,
+    `border-right: ${t.rightBorderWeight}px solid ${t.rightBorderColor}`,
+    `border-bottom: ${t.bottomBorderWeight}px solid ${t.bottomBorderColor}`
+  ].join("; ");
+
+  return `<div id="tile-${i}-${j}" class="cell" style="${style}" data-row="${i}" data-col="${j}" data-mud="${t.mudProbability}">${displaySymbol}</div>`;
+}
+
+// 3. Assemble the grid HTML using the nested loop
+function renderGrid() {
+  let html = "";
+  for (let i = 0; i <= 5; i++) {
+    for (let j = 0; j <= 5; j++) {
+      html += tile(i, j);
+    }
+  }
+  document.getElementById("game").innerHTML = html;
+}
+
+const MAX_JEWELS = 15;
+
+const playerEnergy = {
+  P1: 15,
+  P2: 15
+};
+
+function renderJewelBar(playerKey, containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const current = Math.max(0, Math.min(MAX_JEWELS, playerEnergy[playerKey]));
+
+  if (container.children.length !== MAX_JEWELS) {
+    let html = "";
+    for (let i = 0; i < MAX_JEWELS; i++) {
+      html += `<span class="jewel" data-index="${i}" aria-hidden="true"></span>`;
+    }
+    container.innerHTML = html;
+  }
+
+  const jewels = container.children;
+  for (let i = 0; i < MAX_JEWELS; i++) {
+    jewels[i].classList.toggle("filled", i < current);
+  }
+}
+
+function renderJewels() {
+  renderJewelBar("P2", "p2-jewels");
+  renderJewelBar("P1", "p1-jewels");
+}
+
+function setPlayerEnergy(playerKey, amount) {
+  playerEnergy[playerKey] = Math.max(0, Math.min(MAX_JEWELS, amount));
+  renderJewels();
+}
+
+function adjustPlayerEnergy(playerKey, delta) {
+  setPlayerEnergy(playerKey, playerEnergy[playerKey] + delta);
+}
+
+
+function handleActionButton(actionId) {
+  console.log("Action pressed:", actionId);
+  // We'll plug in energy costs & turn logic here next
+}
+
+actionButtons.forEach((id) => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener("click", () => handleActionButton(id));
+  }
+});
+
+
+
+function handleDirectionButton(dirId) {
+  console.log("Direction pressed:", dirId);
+  // Movement & mud/energy logic will go here next
+}
+
+directionButtons.forEach((id) => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener("click", () => handleDirectionButton(id));
+  }
+});
+
+// Initialize and render on load
+initTiles();
+renderGrid();
+renderJewels();
