@@ -1,3 +1,4 @@
+/* Global reset */
 *,
 *::before,
 *::after {
@@ -16,128 +17,48 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
 }
 
-/* Slightly tighter gap so both control areas + grid fit comfortably on mobile */
 .game-root {
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 8px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 10px;
-}
-
-/* 6x6 Game Grid */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-template-rows: repeat(6, minmax(0, 1fr));
-  width: 420px;
-  height: 420px;
-  border: 2px solid #444;
-  background: #fff;
-}
-
-.cell {
-  display: flex;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box;
-  font-size: 32px;
-  line-height: 1;
-  overflow: hidden;
-  user-select: none;
+  gap: 8px;
 }
 
-/* Shared circular token */
-.token {
-  width: 65%;
-  height: 65%;
-  border-radius: 50%;
-  display: inline-block;
-}
-
-.token-p1 {
-  background-color: black;
-}
-
-.token-p2 {
-  background-color: blue;
-}
-
-/* Half black, half blue solid circle when both players share a tile */
-.token-both-split {
-  background: linear-gradient(90deg, black 50%, blue 50%);
-}
-
-.jewel-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 3px;
-  width: 420px;
-  padding: 6px 10px;
-  border-radius: 999px;
-}
-
-/* Player 2 (top): slightly deeper blue so teal pops */
-.jewel-bar--p2 {
-  background: #1e40af;
-  border: 2px solid #172554;
-}
-
-/* Player 1 (bottom): near-black with subtle rim */
-.jewel-bar--p1 {
-  background: #0b0d12;
-  border: 2px solid #000000;
-}
-
-.jewel {
-  width: 9px;
-  height: 9px;
-  transform: rotate(45deg);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-  flex: 0 0 auto;
-}
-
-/* High-brightness teal/aqua lit jewel */
-.jewel.filled {
-  background:
-  radial-gradient(circle at 28% 25%, #ffffff 0%, #99f6e4 28%, #2dd4bf 62%, #0d9488 100%);
-  box-shadow:
-  0 0 4px #5eead4,
-  0 0 9px rgba(45, 212, 191, 0.95),
-  inset 0 0 2px rgba(255, 255, 255, 0.9);
-}
-
+/* Controls stacks */
 .controls {
+  width: 420px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  width: 420px;
+  gap: 6px;
 }
 
 .control-row {
+  width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 12px;
-  width: 100%;
+  gap: 8px;
 }
 
+/* Action buttons (Walk, Poop+Walk, Clean) */
 .action-btn {
-  width: 58px;
-  height: 58px;
+  flex: 1 1 0;
+  max-width: 86px;
+  height: 68px;
   min-width: 0;
   overflow: hidden;
   border-radius: 12px;
   border: 2px solid transparent;
-  font-size: 1.9rem;
+  font-size: 2.35rem;
   line-height: 1;
   display: inline-flex;
   align-items: center;
@@ -149,35 +70,28 @@ body {
   transition: transform 0.1s ease, opacity 0.15s ease, filter 0.15s ease;
 }
 
+.action-btn:active {
+  transform: scale(0.95);
+}
+
 .action-btn:disabled {
-  background-color: #d1d5db; /* Faded light gray when disabled */
+  background-color: #d1d5db;
   opacity: 0.45;
   cursor: not-allowed;
   filter: grayscale(100%);
   box-shadow: none;
 }
 
-.action-btn:active {
-  transform: scale(0.93);
-}
-
-
-
-/* Keep player border accents & P2's 180° flip while using the shared gray fill */
+/* Flip Player 2 controls for opposite-side tabletop play */
 .btn-p2 {
-  border-color: #172554;
   transform: rotate(180deg);
 }
 
 .btn-p2:active {
-  transform: rotate(180deg) scale(0.93);
+  transform: rotate(180deg) scale(0.95);
 }
 
-.btn-p1 {
-  border-color: #000000;
-}
-
-/* Enlarge the broom ~30% and nudge it so the sweeping end is more prominent */
+/* Emoji optical adjustments */
 .btn-clean .broom-icon {
   display: inline-block;
   font-size: 1.3em;
@@ -185,64 +99,166 @@ body {
   transform: translate(2px, 3px);
 }
 
-/* Keep P2's 180° orientation intact on the button itself */
-.btn-p2.btn-clean .broom-icon {
-  transform: translate(2px, 3px);
+.btn-walk .walk-icon {
+  display: inline-block;
+  font-size: 1.15em;
+  line-height: 1;
 }
 
-
-.btn-combo {
-  font-size: clamp(0.85rem, 2.2vw, 1.2rem);
-  white-space: nowrap;
-  letter-spacing: -0.15em;
-  padding: 0 2px;
-}
-
-@media (max-width: 600px) {
-  .btn-combo {
-    font-size: 1.1rem;
-  }
-}
-
-/* Slightly smaller, crisp directional arrows */
+/* Direction buttons (Left, Up, Down, Right) */
 .dir-btn {
-  width: 52px;
+  max-width: 72px;
   height: 52px;
-  font-size: 1.4rem;
-  color: #111827; /* Dark arrow color for strong contrast on #9ca3af gray */
+  font-size: 1.45rem;
+  color: #111827;
 }
 
+.jewel {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.jewel.filled {
+  background: #2dd4bf;
+  box-shadow: 0 0 6px rgba(45, 212, 191, 0.85);
+}
+
+/* Jewel energy bars: matched to the 420px grid width */
+.jewel-bar {
+  width: 420px;
+  height: 22px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+  background: #1f2937;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  flex: 0 0 auto;
+}
+
+.jewel-bar--p2 {
+  background: #1d4ed8;
+}
+
+.jewel-bar--p1 {
+  background: #111827;
+}
+
+/* Optional player tint differences when filled */
+.jewel-bar--p2 .jewel.filled {
+  background: #60a5fa;
+  box-shadow: 0 0 6px rgba(96, 165, 250, 0.9);
+}
+
+.jewel-bar--p1 .jewel.filled {
+  background: #34d399;
+  box-shadow: 0 0 6px rgba(52, 211, 153, 0.85);
+}
+
+.jewel-slot {
+  height: 100%;
+  min-width: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.jewel-slot.is-active,
+.jewel-slot.active,
+.jewel-slot.on,
+.jewel-slot[data-active="true"],
+.jewel-slot[aria-pressed="true"] {
+  background: #2dd4bf;
+  box-shadow: 0 0 6px rgba(45, 212, 191, 0.85);
+}
+
+
+/* 6x6 Game grid: same dimensions as TactiGrid 1 */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  width: 420px;
+  height: 420px;
+  border: 2px solid #444;
+  flex: 0 0 auto;
+}
+
+.cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #444;
+  overflow: hidden;
+  background-color: rgb(255, 255, 153);
+}
+
+.cell.is-mud {
+  background-color: rgb(153, 102, 51);
+}
+
+.cell-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Optional non-shifting tile highlights */
+.cell.is-center {
+  box-shadow: inset 0 0 0 4px rgba(59, 130, 246, 0.85);
+}
+
+.cell.is-corner {
+  box-shadow: inset 0 0 0 3px rgba(234, 179, 8, 0.95);
+}
+
+/* Mobile responsive adjustments (matched to TactiGrid 1) */
 @media (max-width: 600px) {
-  .dir-btn {
-    width: 46px;
-    height: 46px;
-    font-size: 1.2rem;
+  .game-root {
+    gap: 6px;
+    padding: 6px;
   }
-}
 
-
-@media (max-width: 600px) {
+  .grid,
+  .jewel-bar,
   .controls {
-    width: clamp(240px, 85vmin, 340px);
+    width: clamp(220px, 70vmin, 320px);
+  }
+
+  .grid {
+    height: clamp(220px, 70vmin, 320px);
+  }
+
+  .jewel-bar {
+    height: 18px;
+    gap: 3px;
+    padding: 2px 5px;
+  }
+
+  .cell-glyph {
+    font-size: clamp(22px, 4.8vmin, 34px);
   }
 
   .action-btn {
-    width: 52px;
-    height: 52px;
-    font-size: 1.65rem;
+    height: 58px;
+    font-size: 1.95rem;
   }
-  .btn-combo {
-    font-size: 0.9rem;
-    letter-spacing: -0.18em;
-  }
-}
 
-@media (max-width: 600px) {
-  .grid {
-    width: clamp(240px, 85vmin, 340px);
-    height: clamp(240px, 85vmin, 340px);
-  }
-  .cell {
-    font-size: clamp(20px, 6vmin, 30px);
+  .dir-btn {
+    height: 44px;
+    font-size: 1.2rem;
   }
 }

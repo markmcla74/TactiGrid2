@@ -200,19 +200,23 @@ function renderJewelBar(playerKey, containerId) {
   const container = document.getElementById(containerId);
   if (!container) return;
 
-  const current = Math.max(0, Math.min(MAX_JEWELS, playerEnergy[playerKey]));
+  const max = typeof MAX_JEWELS === "number" ? MAX_JEWELS : 15;
+  const rawEnergy = playerEnergy?.[playerKey] ?? 0;
+  const current = Math.max(0, Math.min(max, rawEnergy));
 
-  if (container.children.length !== MAX_JEWELS) {
+  if (container.children.length !== max) {
     let html = "";
-    for (let i = 0; i < MAX_JEWELS; i++) {
+    for (let i = 0; i < max; i++) {
       html += `<span class="jewel" data-index="${i}" aria-hidden="true"></span>`;
     }
     container.innerHTML = html;
   }
 
   const jewels = container.children;
-  for (let i = 0; i < MAX_JEWELS; i++) {
-    jewels[i].classList.toggle("filled", i < current);
+  for (let i = 0; i < max; i++) {
+    const isFilled = i < current;
+    jewels[i].classList.toggle("filled", isFilled);
+    jewels[i].dataset.filled = String(isFilled);
   }
 }
 
