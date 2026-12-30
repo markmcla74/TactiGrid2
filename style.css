@@ -317,10 +317,34 @@ border-radius: 16px 0 0 16px;
     font-size: 2.1rem;
   }
 }
-/* Keep the emoji readable while looking clearly recessed */
+/* Temporary test: Poop+Walk pressed, Walk unpressed */
+
+/* Reset Walk buttons to unpressed look */
 button#btn-p1-walk,
 button#btn-p2-walk {
-  background-color: #d1d5db; /* close to #CCCCCC, slightly cooler slate */
+  background-color: #9ca3af; /* match your normal unpressed button tone */
+  box-shadow: none;
+}
+
+/* Pressed look on Poop+Walk (bright fill + inset shadow for emoji contrast) */
+button.btn-p1.btn-combo,
+button.btn-p2.btn-combo {
+  background-color: #d1d5db;
   box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.45),
   inset 0 0 0 2px rgba(0, 0, 0, 0.15);
 }
+
+/* Keep the rocker seam clean even if your existing rules touch borders */
+button#btn-p1-walk {
+  border-right: none;
+}
+button.btn-p1.btn-combo {
+  border-left: none;
+}
+button.btn-p2.btn-combo {
+  border-right: none;
+}
+button#btn-p2-walk {
+  border-left: none;
+}
+
