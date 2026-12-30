@@ -82,6 +82,41 @@ body {
   box-shadow: none;
 }
 
+/* Player 1 (bottom row): [Walk] [Poop+Walk]   [Clean] */
+#btn-p1-walk {
+margin-right: 0;
+border: 3px solid #111827;
+border-right: none;
+border-radius: 16px 0 0 16px;
+}
+
+.btn-p1.btn-combo {
+  margin-left: -8px;   /* closes the flex gap so the pair meets */
+  margin-right: 8px;  /* breathing room before Clean */
+  border: 3px solid #111827;
+  border-left: none;
+  border-radius: 0 16px 16px 0;
+}
+
+/* Player 2 (top row, rotated 180deg): [Clean]   [Poop+Walk] [Walk] */
+/* Because of rotate(180deg), left/right borders and corners are flipped */
+.btn-p2.btn-combo {
+  margin-left: 8px;   /* breathing room after Clean */
+  margin-right: -8px; /* closes the flex gap so the pair meets */
+  border: 3px solid #1d4ed8;
+  border-left: none;
+  border-radius: 0 16px 16px 0;
+}
+
+#btn-p2-walk {
+margin-left: 0;
+border: 3px solid #1d4ed8;
+border-right: none;
+border-radius: 16px 0 0 16px;
+}
+
+
+
 /* Flip Player 2 controls for opposite-side tabletop play */
 .btn-p2 {
   transform: rotate(180deg);
@@ -109,6 +144,18 @@ body {
   font-size: 1.8em; /* relative to .action-btn's font-size */
   line-height: -0.7;
 }
+
+/* Pull Walk and Poop+Walk together, with a small separation from Clean */
+.btn-p1.btn-combo {
+  margin-left: -6px;  /* tightens the 8px gap down to 2px next to Walk */
+  margin-right: 6px;  /* opens a wider gap before Clean */
+}
+
+.btn-p2.btn-combo {
+  margin-right: -6px; /* tightens the 8px gap down to 2px next to Walk (flipped row) */
+  margin-left: 6px;   /* opens a wider gap after Clean */
+}
+
 
 /* Direction buttons (Left, Up, Down, Right) */
 .dir-btn {
@@ -212,6 +259,8 @@ body {
   pointer-events: none;
 }
 
+
+
 /* Mobile responsive adjustments (matched to TactiGrid 1) */
 @media (max-width: 600px) {
   .game-root {
@@ -267,4 +316,10 @@ body {
     height: 44px;
     font-size: 2.1rem;
   }
+}
+/* Temporary test: no shrink, just recessed shading */
+button#btn-p1-walk,
+button#btn-p2-walk {
+  background-color: #6b7280;
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.55);
 }
