@@ -256,9 +256,9 @@ body {
 
   .btn-clean .broom-icon {
     display: inline-block;
-    font-size: 1.8em;
+    font-size: 1.2em;
     line-height: 1.0;
-    transform: translate(5px, -3px);
+
   }
 
   .dir-btn {
