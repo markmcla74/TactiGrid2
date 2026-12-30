@@ -92,7 +92,7 @@ body {
 }
 
 /* Emoji optical adjustments */
-.btn-clean .broom-icon {
+.btn-clean .sponge-icon {
   display: inline-block;
   font-size: 1.3em;
   line-height: 1;
@@ -135,10 +135,12 @@ body {
 
 .jewel-bar--p2 {
   background: #1d4ed8;
+  margin-top: 10px;
 }
 
 .jewel-bar--p1 {
   background: #111827;
+  margin-bottom: 10px;
 }
 
 .jewel {
@@ -254,7 +256,7 @@ body {
 
   }
 
-  .btn-clean .broom-icon {
+  .btn-clean .sponge-icon {
     display: inline-block;
     font-size: 1.2em;
     line-height: 1.0;
