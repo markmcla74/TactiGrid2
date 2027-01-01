@@ -53,7 +53,13 @@ const selectedMode = {
 
 let currentTurn = "P1";
 let gameOver = false;
+let winner = null; // null, "P1", "P2", or "TIE"
 
+
+function setTurn(nextPlayer) {
+  currentTurn = nextPlayer;
+  selectedMode[nextPlayer] = "walk";
+}
 
 function parseButtonId(id) {
   const parts = id.split("-");
@@ -61,6 +67,20 @@ function parseButtonId(id) {
     player: parts[1]?.toUpperCase(), // "P1" or "P2"
     detail: parts.slice(2).join("-"), // "down", "poop-walk", etc.
   };
+}
+
+function getPlayerToken(player) {
+  if (gameOver && winner && winner !== "TIE" && winner !== player) {
+    return "💩";
+  }
+  return player === "P1" ? "⚫" : "🔵";
+}
+
+
+function getMoveCost(player, mode = selectedMode[player]) {
+  if (mode === "poop-walk") return 3;
+  const { row, col } = players[player];
+  return isTileMud(row, col) ? 4 : 1;
 }
 
 function canMove(player, dir) {
@@ -74,7 +94,11 @@ function canMove(player, dir) {
   if (nextRow < 0 || nextRow >= GRID_SIZE || nextCol < 0 || nextCol >= GRID_SIZE) {
     return false;
   }
-  return playerEnergy[player] >= 1;
+
+  const mode = selectedMode[player];
+  if (mode === "poop-walk" && !canAct(player, "poop-walk")) return false;
+
+  return playerEnergy[player] >= getMoveCost(player, mode);
 }
 
 // Factory function to create a single tile object with all adjustable properties
@@ -105,50 +129,50 @@ function initTiles() {
   // 2. Set mudProbability for all 36 tiles (adjust any value freely from 0 to 1)
   // Row 0
   tiles[0][0].mudProbability = 0;
-  tiles[0][1].mudProbability = 0.25;
-  tiles[0][2].mudProbability = 0.25;
-  tiles[0][3].mudProbability = 0.25;
-  tiles[0][4].mudProbability = 0.25;
-  tiles[0][5].mudProbability = 0.25;
+  tiles[0][1].mudProbability = 0.5;
+  tiles[0][2].mudProbability = 0.5;
+  tiles[0][3].mudProbability = 0.5;
+  tiles[0][4].mudProbability = 0.5;
+  tiles[0][5].mudProbability = 0.5;
 
   // Row 1
-  tiles[1][0].mudProbability = 0.25;
-  tiles[1][1].mudProbability = 0.25;
-  tiles[1][2].mudProbability = 0.25;
-  tiles[1][3].mudProbability = 0.25;
-  tiles[1][4].mudProbability = 0.25;
-  tiles[1][5].mudProbability = 0.25;
+  tiles[1][0].mudProbability = 0.5;
+  tiles[1][1].mudProbability = 0.5;
+  tiles[1][2].mudProbability = 0.5;
+  tiles[1][3].mudProbability = 0.5;
+  tiles[1][4].mudProbability = 0.5;
+  tiles[1][5].mudProbability = 0.5;
 
   // Row 2
-  tiles[2][0].mudProbability = 0.25;
-  tiles[2][1].mudProbability = 0.25;
-  tiles[2][2].mudProbability = 0.25;
-  tiles[2][3].mudProbability = 0.25;
-  tiles[2][4].mudProbability = 0.25;
-  tiles[2][5].mudProbability = 0.25;
+  tiles[2][0].mudProbability = 0.5;
+  tiles[2][1].mudProbability = 0.5;
+  tiles[2][2].mudProbability = 0.5;
+  tiles[2][3].mudProbability = 0.5;
+  tiles[2][4].mudProbability = 0.5;
+  tiles[2][5].mudProbability = 0.5;
 
   // Row 3
-  tiles[3][0].mudProbability = 0.25;
-  tiles[3][1].mudProbability = 0.25;
-  tiles[3][2].mudProbability = 0.25;
-  tiles[3][3].mudProbability = 0.25;
-  tiles[3][4].mudProbability = 0.25;
-  tiles[3][5].mudProbability = 0.25;
+  tiles[3][0].mudProbability = 0.5;
+  tiles[3][1].mudProbability = 0.5;
+  tiles[3][2].mudProbability = 0.5;
+  tiles[3][3].mudProbability = 0.5;
+  tiles[3][4].mudProbability = 0.5;
+  tiles[3][5].mudProbability = 0.5;
 
   // Row 4
-  tiles[4][0].mudProbability = 0.25;
-  tiles[4][1].mudProbability = 0.25;
-  tiles[4][2].mudProbability = 0.25;
-  tiles[4][3].mudProbability = 0.25;
-  tiles[4][4].mudProbability = 0.25;
-  tiles[4][5].mudProbability = 0.25;
+  tiles[4][0].mudProbability = 0.5;
+  tiles[4][1].mudProbability = 0.5;
+  tiles[4][2].mudProbability = 0.5;
+  tiles[4][3].mudProbability = 0.5;
+  tiles[4][4].mudProbability = 0.5;
+  tiles[4][5].mudProbability = 0.5;
 
   // Row 5
-  tiles[5][0].mudProbability = 0.25;
-  tiles[5][1].mudProbability = 0.25;
-  tiles[5][2].mudProbability = 0.25;
-  tiles[5][3].mudProbability = 0.25;
-  tiles[5][4].mudProbability = 0.25;
+  tiles[5][0].mudProbability = 0.5;
+  tiles[5][1].mudProbability = 0.5;
+  tiles[5][2].mudProbability = 0.5;
+  tiles[5][3].mudProbability = 0.5;
+  tiles[5][4].mudProbability = 0.5;
   tiles[5][5].mudProbability = 0;
 
   // 3. Roll each tile's probability to assign mud or yellow
@@ -160,6 +184,18 @@ function initTiles() {
   }
 
 }
+function getEndgameToken(player, fallbackSymbol) {
+  if (gameOver && winner && winner !== player) {
+    return "💩";
+  }
+  return fallbackSymbol;
+}
+
+function renderTokenSpan(token, isPair = false) {
+  const baseClass = isPair ? "player-emoji-pair" : "player-emoji";
+  const loserClass = token === "💩" ? " player-emoji-loser" : "";
+  return `<span class="${baseClass}${loserClass}">${token}</span>`;
+}
 
 // 2. Function to convert a single tile(i, j) into its HTML string
 function tile(i, j) {
@@ -168,22 +204,26 @@ function tile(i, j) {
   const hasP1 = players.P1.row === i && players.P1.col === j;
   const hasP2 = players.P2.row === i && players.P2.col === j;
 
-  let displaySymbol = "";
+  const p1Token = getEndgameToken("P1", t.p1Symbol);
+  const p2Token = getEndgameToken("P2", t.p2Symbol);
+
+  let content = "";
   let textColor = "#000000";
 
   if (hasP1 && hasP2) {
-    displaySymbol = t.bothPlayersSymbol;
+    if (gameOver && winner) {
+      content =
+      renderTokenSpan(p1Token, true) + renderTokenSpan(p2Token, true);
+    } else {
+      content = renderTokenSpan(t.bothPlayersSymbol, true);
+    }
   } else if (hasP1) {
-    displaySymbol = t.p1Symbol;
+    content = renderTokenSpan(p1Token);
     textColor = "black";
   } else if (hasP2) {
-    displaySymbol = t.p2Symbol;
+    content = renderTokenSpan(p2Token);
     textColor = "blue";
   }
-
-  const content = displaySymbol
-  ? `<span class="cell-glyph">${displaySymbol}</span>`
-  : "";
 
   const style = [
     `background-color: ${t.color}`,
@@ -192,6 +232,7 @@ function tile(i, j) {
 
   return `<div id="tile-${i}-${j}" class="cell" style="${style}" data-row="${i}" data-col="${j}" data-mud="${t.mudProbability}">${content}</div>`;
 }
+
 
 
 // 3. Assemble the grid HTML using the nested loop
@@ -205,18 +246,18 @@ function renderGrid() {
   document.getElementById("game").innerHTML = html;
 }
 
-const MAX_JEWELS = 15;
+const MAX_JEWELS = 13;
 
 const playerEnergy = {
-  P1: 15,
-  P2: 15
+  P1: 13,
+  P2: 13
 };
 
 function renderJewelBar(playerKey, containerId) {
   const container = document.getElementById(containerId);
   if (!container) return;
 
-  const max = typeof MAX_JEWELS === "number" ? MAX_JEWELS : 15;
+  const max = typeof MAX_JEWELS === "number" ? MAX_JEWELS : 13;
   const rawEnergy = playerEnergy?.[playerKey] ?? 0;
   const current = Math.max(0, Math.min(max, rawEnergy));
 
@@ -250,6 +291,39 @@ function adjustPlayerEnergy(playerKey, delta) {
   setPlayerEnergy(playerKey, playerEnergy[playerKey] + delta);
 }
 
+function checkGameOver(movingPlayer) {
+  const otherPlayer = movingPlayer === "P1" ? "P2" : "P1";
+  const { row, col } = players[movingPlayer];
+
+
+
+  const reachedGoal =
+  (movingPlayer === "P1" && row === 5 && col === 5) ||
+  (movingPlayer === "P2" && row === 0 && col === 0);
+
+  if (reachedGoal) {
+    gameOver = true;
+    winner = movingPlayer;
+    console.log("checkGameOver", {
+      movingPlayer,
+      pos: [row, col],
+      energy: playerEnergy[movingPlayer],
+      gameOver,
+      winner,
+    });
+    return true;
+  }
+
+  if (playerEnergy[movingPlayer] <= 0) {
+    gameOver = true;
+    winner = otherPlayer;
+    return true;
+  }
+
+  return false;
+}
+
+
 
 function handleActionButton(actionId) {
   const { player, detail: action } = parseButtonId(actionId);
@@ -261,8 +335,17 @@ function handleActionButton(actionId) {
     return;
   }
 
-  // We'll plug "clean" in next
+  if (action === "clean") {
+    const { row, col } = players[player];
+    tiles[row][col].color = YELLOW_COLOR;
+    adjustPlayerEnergy(player, 0);
+
+    const nextPlayer = player === "P1" ? "P2" : "P1";
+    setTurn(nextPlayer);
+    renderAll();
+  }
 }
+
 
 
 actionButtons.forEach((id) => {
@@ -272,24 +355,36 @@ actionButtons.forEach((id) => {
   }
 });
 
-
 function handleDirectionButton(dirId) {
   const { player, detail: dir } = parseButtonId(dirId);
   if (!canMove(player, dir)) return;
 
+  const mode = selectedMode[player];
+  const oldRow = players[player].row;
+  const oldCol = players[player].col;
+
   const [dRow, dCol] = PLAYER_DIR_DELTAS[player][dir];
   players[player].row += dRow;
   players[player].col += dCol;
-  adjustPlayerEnergy(player, -1);
 
-  if (playerEnergy[player] === 0) {
-    gameOver = true;
+  if (mode === "poop-walk") {
+    tiles[oldRow][oldCol].color = MUD_COLOR;
+    adjustPlayerEnergy(player, -2);
   } else {
-    currentTurn = player === "P1" ? "P2" : "P1";
+    const walkCost = isTileMud(oldRow, oldCol) ? 4 : 1;
+    adjustPlayerEnergy(player, -walkCost);
+  }
+
+  const nextPlayer = player === "P1" ? "P2" : "P1";
+
+  if (!checkGameOver(player)) {
+    setTurn(nextPlayer);
   }
 
   renderAll();
 }
+
+
 
 directionButtons.forEach((id) => {
   const el = document.getElementById(id);
@@ -305,22 +400,13 @@ function canAct(player, action) {
   const onMud = isTileMud(row, col);
   const energy = playerEnergy[player];
 
-  if (action === "walk") {
-    const walkCost = onMud ? 4 : 1;
-    return energy >= walkCost;
-  }
-
-  if (action === "poop-walk") {
-    return !onMud && energy >= 3; // matches your 3-cost rule; adjust if needed
-  }
-
-  if (action === "clean") {
-    const cleanCost = onMud ? 0 : 1; // +1 rebate on mud, 1 to clear yellow
-    return energy >= cleanCost;
-  }
+  if (action === "walk") return energy >= (onMud ? 4 : 1);
+  if (action === "poop-walk") return !onMud && energy >= 3;
+  if (action === "clean") return onMud;
 
   return false;
 }
+
 
 function syncControls() {
   for (const player of ["P1", "P2"]) {
