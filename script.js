@@ -8,6 +8,8 @@ if ("serviceWorker" in navigator) {
 }
 
 const GRID_SIZE = 6;
+const MUD_COLOR = "rgb(153, 102, 51)";
+const YELLOW_COLOR = "rgb(255, 255, 153)";
 
 const actionButtons = [
   "btn-p1-walk", "btn-p1-poop-walk", "btn-p1-clean",
@@ -25,28 +27,43 @@ const players = {
   P2: { row: 5, col: 5 }
 };
 
+const DIR_DELTAS = {
+  up: [-1, 0],
+  down: [1, 0],
+  left: [0, -1],
+  right: [0, 1],
+};
+
+let currentTurn = "P1";
+let gameOver = false;
+
+function parseButtonId(id) {
+  const parts = id.split("-");
+  return {
+    player: parts[1]?.toUpperCase(), // "P1" or "P2"
+    detail: parts.slice(2).join("-"), // "down", "poop-walk", etc.
+  };
+}
+
+function canMove(player, dir) {
+  if (gameOver || currentTurn !== player) return false;
+  const [dRow, dCol] = DIR_DELTAS[dir] || [0, 0];
+  const nextRow = players[player].row + dRow;
+  const nextCol = players[player].col + dCol;
+  if (nextRow < 0 || nextRow >= GRID_SIZE || nextCol < 0 || nextCol >= GRID_SIZE) {
+    return false;
+  }
+  return playerEnergy[player] >= 1;
+}
+
 // Factory function to create a single tile object with all adjustable properties
-function createTile(overrides = {}) {
+function createTile() {
   return {
     color: "#ffffff",
     p1Symbol: `<span class="player-emoji player-emoji--p1" aria-label="P1">⚫</span>`,
     p2Symbol: `<span class="player-emoji player-emoji--p2" aria-label="P2">🔵</span>`,
     bothPlayersSymbol: `<span class="player-emoji-pair" aria-label="P1 and P2"><span>⚫</span><span>🔵</span></span>`,
-
-    leftBorderWeight: 1,
-    topBorderWeight: 1,
-    rightBorderWeight: 1,
-    bottomBorderWeight: 1,
-
-    leftBorderColor: "#444444",
-    topBorderColor: "#444444",
-    rightBorderColor: "#444444",
-    bottomBorderColor: "#444444",
-
     mudProbability: 0.0,
-
-    // Apply any custom overrides passed in
-    ...overrides
   };
 }
 
@@ -56,9 +73,6 @@ function createTile(overrides = {}) {
 const tiles = [];
 
 function initTiles() {
-  const MUD_COLOR = "rgb(153, 102, 51)";
-  const YELLOW_COLOR = "rgb(255, 255, 153)";
-
   // 1. Create the empty 6x6 grid of tile objects
   for (let i = 0; i < GRID_SIZE; i++) {
     tiles[i] = [];
@@ -124,25 +138,6 @@ function initTiles() {
     }
   }
 
-  // 4. Customize corners
-  setBorderAll(tiles[0][0], 3, "gold");
-  setBorderAll(tiles[5][5], 3, "gold");
-
-
-}
-
-
-// Helper to set all 4 borders of a tile at once
-function setBorderAll(tile, weight, color) {
-  tile.leftBorderWeight = weight;
-  tile.topBorderWeight = weight;
-  tile.rightBorderWeight = weight;
-  tile.bottomBorderWeight = weight;
-
-  tile.leftBorderColor = color;
-  tile.topBorderColor = color;
-  tile.rightBorderColor = color;
-  tile.bottomBorderColor = color;
 }
 
 // 2. Function to convert a single tile(i, j) into its HTML string
@@ -172,10 +167,6 @@ function tile(i, j) {
   const style = [
     `background-color: ${t.color}`,
     `color: ${textColor}`,
-    `border-left: ${t.leftBorderWeight}px solid ${t.leftBorderColor}`,
-    `border-top: ${t.topBorderWeight}px solid ${t.topBorderColor}`,
-    `border-right: ${t.rightBorderWeight}px solid ${t.rightBorderColor}`,
-    `border-bottom: ${t.bottomBorderWeight}px solid ${t.bottomBorderColor}`
   ].join("; ");
 
   return `<div id="tile-${i}-${j}" class="cell" style="${style}" data-row="${i}" data-col="${j}" data-mud="${t.mudProbability}">${content}</div>`;
@@ -252,10 +243,22 @@ actionButtons.forEach((id) => {
 });
 
 
-
 function handleDirectionButton(dirId) {
-  console.log("Direction pressed:", dirId);
-  // Movement & mud/energy logic will go here next
+  const { player, detail: dir } = parseButtonId(dirId);
+  if (!canMove(player, dir)) return;
+
+  const [dRow, dCol] = DIR_DELTAS[dir];
+  players[player].row += dRow;
+  players[player].col += dCol;
+  adjustPlayerEnergy(player, -1);
+
+  if (playerEnergy[player] === 0) {
+    gameOver = true;
+  } else {
+    currentTurn = player === "P1" ? "P2" : "P1";
+  }
+
+  renderAll();
 }
 
 directionButtons.forEach((id) => {
@@ -265,7 +268,24 @@ directionButtons.forEach((id) => {
   }
 });
 
+function syncControls() {
+  for (const player of ["P1", "P2"]) {
+    const prefix = player.toLowerCase();
+    for (const dir of ["up", "down", "left", "right"]) {
+      const btn = document.getElementById(`btn-${prefix}-${dir}`);
+      if (btn) {
+        btn.disabled = !canMove(player, dir);
+      }
+    }
+  }
+}
+
+function renderAll() {
+  renderGrid();
+  renderJewels();
+  syncControls();
+}
+
 // Initialize and render on load
 initTiles();
-renderGrid();
-renderJewels();
+renderAll();

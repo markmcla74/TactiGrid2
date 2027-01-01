@@ -32,6 +32,13 @@ body {
   gap: 8px;
 }
 
+/* Gold goal/spawn corner borders on the 6x6 grid */
+#tile-0-0,
+#tile-5-5 {
+box-shadow: inset 0 0 0 3px gold;
+z-index: 1;
+}
+
 /* Controls stacks */
 .controls {
   width: 420px;
@@ -67,7 +74,8 @@ body {
   background-color: #9ca3af;
   color: #fff;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-  transition: transform 0.1s ease, opacity 0.15s ease, filter 0.15s ease;
+  transition: transform 0.1s ease, opacity 0.15s ease, filter 0.15s ease,
+  background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .action-btn:active {
@@ -91,8 +99,8 @@ border-radius: 16px 0 0 16px;
 }
 
 .btn-p1.btn-combo {
-  margin-left: -8px;   /* closes the flex gap so the pair meets */
-  margin-right: 8px;  /* breathing room before Clean */
+  margin-left: -6px;  /* tightens the 8px gap down to 2px next to Walk */
+  margin-right: 6px;  /* opens a wider gap before Clean */
   border: 3px solid #111827;
   border-left: none;
   border-radius: 0 16px 16px 0;
@@ -101,8 +109,8 @@ border-radius: 16px 0 0 16px;
 /* Player 2 (top row, rotated 180deg): [Clean]   [Poop+Walk] [Walk] */
 /* Because of rotate(180deg), left/right borders and corners are flipped */
 .btn-p2.btn-combo {
-  margin-left: 8px;   /* breathing room after Clean */
-  margin-right: -8px; /* closes the flex gap so the pair meets */
+  margin-left: 6px;   /* opens a wider gap after Clean */
+  margin-right: -6px; /* tightens the 8px gap down to 2px next to Walk */
   border: 3px solid #1d4ed8;
   border-left: none;
   border-radius: 0 16px 16px 0;
@@ -115,7 +123,23 @@ border-right: none;
 border-radius: 16px 0 0 16px;
 }
 
+/* Rocker-switch pressed state (no shrink, keeps emoji readable) */
+.action-btn.is-pressed:not(:disabled) {
+  background-color: #d1d5db;
+  box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.45),
+  inset 0 0 0 2px rgba(0, 0, 0, 0.15);
+}
 
+/* Keep the shared inner rocker seam intact even when pressed */
+#btn-p1-walk.is-pressed,
+.btn-p2.btn-combo.is-pressed {
+  border-right: none;
+}
+
+.btn-p1.btn-combo.is-pressed,
+#btn-p2-walk.is-pressed {
+border-left: none;
+}
 
 /* Flip Player 2 controls for opposite-side tabletop play */
 .btn-p2 {
@@ -142,20 +166,8 @@ border-radius: 16px 0 0 16px;
 
 .btn-combo {
   font-size: 1.8em; /* relative to .action-btn's font-size */
-  line-height: -0.7;
+  line-height: 1;
 }
-
-/* Pull Walk and Poop+Walk together, with a small separation from Clean */
-.btn-p1.btn-combo {
-  margin-left: -6px;  /* tightens the 8px gap down to 2px next to Walk */
-  margin-right: 6px;  /* opens a wider gap before Clean */
-}
-
-.btn-p2.btn-combo {
-  margin-right: -6px; /* tightens the 8px gap down to 2px next to Walk (flipped row) */
-  margin-left: 6px;   /* opens a wider gap after Clean */
-}
-
 
 /* Direction buttons (Left, Up, Down, Right) */
 .dir-btn {
@@ -259,8 +271,6 @@ border-radius: 16px 0 0 16px;
   pointer-events: none;
 }
 
-
-
 /* Mobile responsive adjustments (matched to TactiGrid 1) */
 @media (max-width: 600px) {
   .game-root {
@@ -299,17 +309,14 @@ border-radius: 16px 0 0 16px;
   }
 
   .btn-combo {
-
     font-size: 1.8em; /* relative to .action-btn's font-size */
     line-height: 1;
-
   }
 
   .btn-clean .sponge-icon {
     display: inline-block;
     font-size: 1.2em;
     line-height: 1.0;
-
   }
 
   .dir-btn {
@@ -317,34 +324,3 @@ border-radius: 16px 0 0 16px;
     font-size: 2.1rem;
   }
 }
-/* Temporary test: Poop+Walk pressed, Walk unpressed */
-
-/* Reset Walk buttons to unpressed look */
-button#btn-p1-walk,
-button#btn-p2-walk {
-  background-color: #9ca3af; /* match your normal unpressed button tone */
-  box-shadow: none;
-}
-
-/* Pressed look on Poop+Walk (bright fill + inset shadow for emoji contrast) */
-button.btn-p1.btn-combo,
-button.btn-p2.btn-combo {
-  background-color: #d1d5db;
-  box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.45),
-  inset 0 0 0 2px rgba(0, 0, 0, 0.15);
-}
-
-/* Keep the rocker seam clean even if your existing rules touch borders */
-button#btn-p1-walk {
-  border-right: none;
-}
-button.btn-p1.btn-combo {
-  border-left: none;
-}
-button.btn-p2.btn-combo {
-  border-right: none;
-}
-button#btn-p2-walk {
-  border-left: none;
-}
-

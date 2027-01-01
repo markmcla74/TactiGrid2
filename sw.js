@@ -1,4 +1,4 @@
-const CACHE_NAME = "tactigrid2-v17";
+const CACHE_NAME = "tactigrid2-v18";
 const ASSETS = [
   "./",
   "./index.html",
