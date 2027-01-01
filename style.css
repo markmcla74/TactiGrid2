@@ -227,6 +227,13 @@ border-left: none;
   box-shadow: 0 0 6px rgba(52, 211, 153, 0.85);
 }
 
+#p2-jewels {
+display: flex;
+flex-direction: row-reverse;
+justify-content: flex-start;
+}
+
+
 /* 6x6 Game grid: same dimensions as TactiGrid 1 */
 .grid {
   display: grid;
