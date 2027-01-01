@@ -11,6 +11,10 @@ const GRID_SIZE = 6;
 const MUD_COLOR = "rgb(153, 102, 51)";
 const YELLOW_COLOR = "rgb(255, 255, 153)";
 
+function isTileMud(row, col) {
+  return tiles?.[row]?.[col]?.color === MUD_COLOR;
+}
+
 const actionButtons = [
   "btn-p1-walk", "btn-p1-poop-walk", "btn-p1-clean",
 "btn-p2-walk", "btn-p2-poop-walk", "btn-p2-clean"
@@ -27,15 +31,29 @@ const players = {
   P2: { row: 5, col: 5 }
 };
 
-const DIR_DELTAS = {
-  up: [-1, 0],
-  down: [1, 0],
-  left: [0, -1],
-  right: [0, 1],
+const PLAYER_DIR_DELTAS = {
+  P1: {
+    up: [-1, 0],
+    down: [1, 0],
+    left: [0, -1],
+    right: [0, 1],
+  },
+  P2: {
+    up: [1, 0],     // visually "up" for P2 = down in grid rows
+    down: [-1, 0],  // visually "down" for P2 = up in grid rows
+    left: [0, 1],   // visually "left" for P2 = right in grid cols
+    right: [0, -1], // visually "right" for P2 = left in grid cols
+  },
+};
+
+const selectedMode = {
+  P1: "walk",
+  P2: "walk",
 };
 
 let currentTurn = "P1";
 let gameOver = false;
+
 
 function parseButtonId(id) {
   const parts = id.split("-");
@@ -47,7 +65,10 @@ function parseButtonId(id) {
 
 function canMove(player, dir) {
   if (gameOver || currentTurn !== player) return false;
-  const [dRow, dCol] = DIR_DELTAS[dir] || [0, 0];
+  const delta = PLAYER_DIR_DELTAS[player]?.[dir];
+  if (!delta) return false;
+
+  const [dRow, dCol] = delta;
   const nextRow = players[player].row + dRow;
   const nextCol = players[player].col + dCol;
   if (nextRow < 0 || nextRow >= GRID_SIZE || nextCol < 0 || nextCol >= GRID_SIZE) {
@@ -231,9 +252,18 @@ function adjustPlayerEnergy(playerKey, delta) {
 
 
 function handleActionButton(actionId) {
-  console.log("Action pressed:", actionId);
-  // We'll plug in energy costs & turn logic here next
+  const { player, detail: action } = parseButtonId(actionId);
+  if (!canAct(player, action)) return;
+
+  if (action === "walk" || action === "poop-walk") {
+    selectedMode[player] = action;
+    syncControls();
+    return;
+  }
+
+  // We'll plug "clean" in next
 }
+
 
 actionButtons.forEach((id) => {
   const el = document.getElementById(id);
@@ -247,7 +277,7 @@ function handleDirectionButton(dirId) {
   const { player, detail: dir } = parseButtonId(dirId);
   if (!canMove(player, dir)) return;
 
-  const [dRow, dCol] = DIR_DELTAS[dir];
+  const [dRow, dCol] = PLAYER_DIR_DELTAS[player][dir];
   players[player].row += dRow;
   players[player].col += dCol;
   adjustPlayerEnergy(player, -1);
@@ -268,24 +298,81 @@ directionButtons.forEach((id) => {
   }
 });
 
+function canAct(player, action) {
+  if (gameOver || currentTurn !== player) return false;
+
+  const { row, col } = players[player];
+  const onMud = isTileMud(row, col);
+  const energy = playerEnergy[player];
+
+  if (action === "walk") {
+    const walkCost = onMud ? 4 : 1;
+    return energy >= walkCost;
+  }
+
+  if (action === "poop-walk") {
+    return !onMud && energy >= 3; // matches your 3-cost rule; adjust if needed
+  }
+
+  if (action === "clean") {
+    const cleanCost = onMud ? 0 : 1; // +1 rebate on mud, 1 to clear yellow
+    return energy >= cleanCost;
+  }
+
+  return false;
+}
+
 function syncControls() {
   for (const player of ["P1", "P2"]) {
     const prefix = player.toLowerCase();
+    const isTurn = !gameOver && currentTurn === player;
+
     for (const dir of ["up", "down", "left", "right"]) {
       const btn = document.getElementById(`btn-${prefix}-${dir}`);
       if (btn) {
-        btn.disabled = !canMove(player, dir);
+        btn.disabled = !(isTurn && canMove(player, dir));
+      }
+    }
+
+    for (const action of ["walk", "poop-walk", "clean"]) {
+      const btn = document.getElementById(`btn-${prefix}-${action}`);
+      if (!btn) continue;
+
+      const enabled = isTurn && canAct(player, action);
+      btn.disabled = !enabled;
+
+      if (action === "walk" || action === "poop-walk") {
+        const pressed = enabled && selectedMode[player] === action;
+        btn.classList.toggle("is-pressed", pressed);
+        btn.setAttribute("aria-pressed", String(pressed));
       }
     }
   }
 }
+
 
 function renderAll() {
   renderGrid();
   renderJewels();
   syncControls();
 }
+function resetGame() {
+  players.P1 = { row: 0, col: 0 };
+  players.P2 = { row: 5, col: 5 };
+  playerEnergy.P1 = MAX_JEWELS;
+  playerEnergy.P2 = MAX_JEWELS;
+  currentTurn = "P1";
+  gameOver = false;
+  initTiles();
+  renderAll();
+}
 
 // Initialize and render on load
-initTiles();
-renderAll();
+resetGame();
+console.log({
+  currentTurn: typeof currentTurn !== "undefined" ? currentTurn : "MISSING",
+  gameOver: typeof gameOver !== "undefined" ? gameOver : "MISSING",
+  p2Disabled: actionButtons
+  .filter((id) => id.includes("p2"))
+  .map((id) => [id, document.getElementById(id)?.disabled]),
+});
