@@ -129,50 +129,50 @@ function initTiles() {
   // 2. Set mudProbability for all 36 tiles (adjust any value freely from 0 to 1)
   // Row 0
   tiles[0][0].mudProbability = 0;
-  tiles[0][1].mudProbability = 0.5;
-  tiles[0][2].mudProbability = 0.5;
-  tiles[0][3].mudProbability = 0.5;
-  tiles[0][4].mudProbability = 0.5;
-  tiles[0][5].mudProbability = 0.5;
+  tiles[0][1].mudProbability = 0.00;
+  tiles[0][2].mudProbability = 0.00;
+  tiles[0][3].mudProbability = 0.00;
+  tiles[0][4].mudProbability = 0.00;
+  tiles[0][5].mudProbability = 0.00;
 
   // Row 1
-  tiles[1][0].mudProbability = 0.5;
-  tiles[1][1].mudProbability = 0.5;
-  tiles[1][2].mudProbability = 0.5;
-  tiles[1][3].mudProbability = 0.5;
-  tiles[1][4].mudProbability = 0.5;
-  tiles[1][5].mudProbability = 0.5;
+  tiles[1][0].mudProbability = 0.00;
+  tiles[1][1].mudProbability = 0.00;
+  tiles[1][2].mudProbability = 0.00;
+  tiles[1][3].mudProbability = 0.00;
+  tiles[1][4].mudProbability = 0.00;
+  tiles[1][5].mudProbability = 0.00;
 
   // Row 2
-  tiles[2][0].mudProbability = 0.5;
-  tiles[2][1].mudProbability = 0.5;
-  tiles[2][2].mudProbability = 0.5;
-  tiles[2][3].mudProbability = 0.5;
-  tiles[2][4].mudProbability = 0.5;
-  tiles[2][5].mudProbability = 0.5;
+  tiles[2][0].mudProbability = 0.85;
+  tiles[2][1].mudProbability = 0.85;
+  tiles[2][2].mudProbability = 0.85;
+  tiles[2][3].mudProbability = 0.85;
+  tiles[2][4].mudProbability = 0.85;
+  tiles[2][5].mudProbability = 0.85;
 
   // Row 3
-  tiles[3][0].mudProbability = 0.5;
-  tiles[3][1].mudProbability = 0.5;
-  tiles[3][2].mudProbability = 0.5;
-  tiles[3][3].mudProbability = 0.5;
-  tiles[3][4].mudProbability = 0.5;
-  tiles[3][5].mudProbability = 0.5;
+  tiles[3][0].mudProbability = 0.85;
+  tiles[3][1].mudProbability = 0.85;
+  tiles[3][2].mudProbability = 0.85;
+  tiles[3][3].mudProbability = 0.85;
+  tiles[3][4].mudProbability = 0.85;
+  tiles[3][5].mudProbability = 0.85;
 
   // Row 4
-  tiles[4][0].mudProbability = 0.5;
-  tiles[4][1].mudProbability = 0.5;
-  tiles[4][2].mudProbability = 0.5;
-  tiles[4][3].mudProbability = 0.5;
-  tiles[4][4].mudProbability = 0.5;
-  tiles[4][5].mudProbability = 0.5;
+  tiles[4][0].mudProbability = 0.00;
+  tiles[4][1].mudProbability = 0.00;
+  tiles[4][2].mudProbability = 0.00;
+  tiles[4][3].mudProbability = 0.00;
+  tiles[4][4].mudProbability = 0.00;
+  tiles[4][5].mudProbability = 0.00;
 
   // Row 5
-  tiles[5][0].mudProbability = 0.5;
-  tiles[5][1].mudProbability = 0.5;
-  tiles[5][2].mudProbability = 0.5;
-  tiles[5][3].mudProbability = 0.5;
-  tiles[5][4].mudProbability = 0.5;
+  tiles[5][0].mudProbability = 0.00;
+  tiles[5][1].mudProbability = 0.00;
+  tiles[5][2].mudProbability = 0.00;
+  tiles[5][3].mudProbability = 0.00;
+  tiles[5][4].mudProbability = 0.00;
   tiles[5][5].mudProbability = 0;
 
   // 3. Roll each tile's probability to assign mud or yellow
@@ -364,16 +364,23 @@ function handleDirectionButton(dirId) {
   const oldCol = players[player].col;
 
   const [dRow, dCol] = PLAYER_DIR_DELTAS[player][dir];
-  players[player].row += dRow;
-  players[player].col += dCol;
+  const newRow = oldRow + dRow;
+  const newCol = oldCol + dCol;
+
+  let energyDelta = 0;
 
   if (mode === "poop-walk") {
     tiles[oldRow][oldCol].color = MUD_COLOR;
-    adjustPlayerEnergy(player, -2);
+    energyDelta = -2;
   } else {
-    const walkCost = isTileMud(oldRow, oldCol) ? 4 : 1;
-    adjustPlayerEnergy(player, -walkCost);
+    const exitCost = isTileMud(oldRow, oldCol) ? 2 : 1;
+    const entryToll = isTileMud(newRow, newCol) ? 1 : 0;
+    energyDelta = -(exitCost + entryToll);
   }
+
+  players[player].row = newRow;
+  players[player].col = newCol;
+  adjustPlayerEnergy(player, energyDelta);
 
   const nextPlayer = player === "P1" ? "P2" : "P1";
 
